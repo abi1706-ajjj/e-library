@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Perpustakaan Digital</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #111827; /* bg-gray-900 */
+        }
+        .book-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .book-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1f2937; /* bg-gray-800 */
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4f46e5; /* indigo-600 */
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4338ca; /* indigo-700 */
+        }
+    </style>
+</head>
+<body class="text-white">
+
+    <div class="container mx-auto p-4 md:p-8">
+        
+        <!-- Header -->
+        <header class="text-center mb-10">
+            <h1 class="text-4xl md:text-5xl font-bold text-indigo-400 mb-2">E-Perpustakaan Digital</h1>
+            <p class="text-lg text-gray-400">Jelajahi, Pinjam, dan Baca Ribuan Ebook Berkualitas.</p>
+        </header>
+
+        <!-- Search Bar -->
+        <div class="mb-10 max-w-2xl mx-auto">
+            <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M8 4a4 4 0 100 8 4 4 0 000-8zM2 8a6 6 0 1110.89 3.476l4.817 4.817a1 1 0 01-1.414 1.414l-4.816-4.816A6 6 0 012 8z" clip-rule="evenodd" />
+                    </svg>
+                </div>
+                <input 
+                    type="search" 
+                    id="search-input" 
+                    class="block w-full bg-gray-800 border border-gray-700 rounded-full py-3 pl-10 pr-4 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" 
+                    placeholder="Cari judul buku atau penulis...">
+            </div>
+        </div>
+
+        <!-- Book Grid -->
+        <main id="book-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-8">
+            <!-- Book cards will be injected here by JavaScript -->
+        </main>
+
+        <!-- No Results Message -->
+        <div id="no-results" class="hidden text-center py-16">
+            <h2 class="text-2xl font-semibold text-gray-300">Buku tidak ditemukan</h2>
+            <p class="text-gray-500 mt-2">Coba gunakan kata kunci lain untuk pencarian Anda.</p>
+        </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- Database Ebook ---
+            // In a real application, this would come from a server/API
+            const ebooks = [
+                {
+                    id: 1,
+                    title: "Dasar Pemrograman Python",
+                    author: "Andi Wijaya",
+                    cover: "https://placehold.co/400x600/1e40af/ffffff?text=Python",
+                    rating: 4.5,
+                    status: "tersedia",
+                    fileUrl: "#" // Placeholder URL
+                },
+                {
+                    id: 2,
+                    title: "Revolusi Industri 4.0",
+                    author: "Dr. Siti Aisyah",
+                    cover: "https://placehold.co/400x600/be123c/ffffff?text=Industri+4.0",
+                    rating: 5,
+                    status: "dipinjam",
+                    fileUrl: "#"
+                },
+                {
+                    id: 3,
+                    title: "Manajemen Keuangan Modern",
+                    author: "Budi Santoso, S.E.",
+                    cover: "https://placehold.co/400x600/166534/ffffff?text=Keuangan",
+                    rating: 4,
+                    status: "tersedia",
+                    fileUrl: "#"
+                },
+                {
+                    id: 4,
+                    title: "Sejarah Nusantara",
+                    author: "Prof. Rahmat Hidayat",
+                    cover: "https://placehold.co/400x600/92400e/ffffff?text=Nusantara",
+                    rating: 4.8,
+                    status: "tersedia",
+                    fileUrl: "#"
+                },
+                {
+                    id: 5,
+                    title: "Seni Berbicara di Depan Umum",
+                    author: "Lina Marlina",
+                    cover: "https://placehold.co/400x600/86198f/ffffff?text=Public+Speaking",
+                    rating: 4.2,
+                    status: "dipinjam",
+                    fileUrl: "#"
+                },
+                {
+                    id: 6,
+                    title: "Belajar JavaScript dari Nol",
+                    author: "Andi Wijaya",
+                    cover: "https://placehold.co/400x600/ca8a04/ffffff?text=JavaScript",
+                    rating: 4.7,
+                    status: "tersedia",
+                    fileUrl: "#"
+                },
+                 {
+                    id: 7,
+                    title: "Fisika Kuantum Sederhana",
+                    author: "Dr. Budi Hartono",
+                    cover: "https://placehold.co/400x600/115e59/ffffff?text=Kuantum",
+                    rating: 4.9,
+                    status: "tersedia",
+                    fileUrl: "#"
+                },
+                {
+                    id: 8,
+                    title: "Kisah Klasik Dunia",
+                    author: "Herman Susilo",
+                    cover: "https://placehold.co/400x600/581c87/ffffff?text=Kisah+Klasik",
+                    rating: 3.8,
+                    status: "tersedia",
+                    fileUrl: "#"
+                },
+                 {
+                    id: 9,
+                    title: "Memasak Resep Nusantara",
+                    author: "Chef Renatta",
+                    cover: "https://placehold.co/400x600/9a3412/ffffff?text=Kuliner",
+                    rating: 4.6,
+                    status: "dipinjam",
+                    fileUrl: "#"
+                },
+                {
+                    id: 10,
+                    title: "Panduan Investasi Saham",
+                    author: "Budi Santoso, S.E.",
+                    cover: "https://placehold.co/400x600/065f46/ffffff?text=Investasi",
+                    rating: 4.3,
+                    status: "tersedia",
+                    fileUrl: "#"
+                }
+            ];
+
+            const bookGrid = document.getElementById('book-grid');
+            const searchInput = document.getElementById('search-input');
+            const noResults = document.getElementById('no-results');
+
+            // --- Function to generate star rating ---
+            function generateStars(rating) {
+                let starsHTML = '<div class="flex items-center">';
+                const fullStars = Math.floor(rating);
+                const halfStar = rating % 1 !== 0;
+                
+                // Full stars
+                for (let i = 0; i < fullStars; i++) {
+                    starsHTML += '<svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>';
+                }
+                
+                // Half star
+                if (halfStar) {
+                    starsHTML += '<svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>';
+                }
+                
+                // Empty stars
+                const emptyStars = 5 - Math.ceil(rating);
+                for (let i = 0; i < emptyStars; i++) {
+                    starsHTML += '<svg class="w-4 h-4 text-gray-500" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>';
+                }
+
+                starsHTML += `<span class="text-xs text-gray-400 ml-2">${rating.toFixed(1)}</span></div>`;
+                return starsHTML;
+            }
+
+            // --- Function to render books to the grid ---
+            function renderBooks(bookList) {
+                bookGrid.innerHTML = ''; // Clear previous results
+                
+                if (bookList.length === 0) {
+                    noResults.classList.remove('hidden');
+                } else {
+                    noResults.classList.add('hidden');
+                }
+
+                bookList.forEach(book => {
+                    const statusClass = book.status === 'tersedia' ? 'bg-green-500' : 'bg-red-600';
+                    const statusText = book.status === 'tersedia' ? 'Tersedia' : 'Dipinjam';
+                    const isAvailable = book.status === 'tersedia';
+
+                    const bookCard = `
+                        <div class="book-card bg-gray-800 rounded-lg overflow-hidden flex flex-col shadow-lg">
+                            <div class="relative">
+                                <img src="${book.cover}" alt="Cover buku ${book.title}" class="w-full h-auto object-cover aspect-[2/3]">
+                                <span class="absolute top-2 right-2 px-2 py-1 text-xs font-bold text-white rounded-full ${statusClass}">
+                                    ${statusText}
+                                </span>
+                            </div>
+                            <div class="p-4 flex flex-col flex-grow">
+                                <h3 class="text-lg font-bold text-gray-100 truncate">${book.title}</h3>
+                                <p class="text-sm text-gray-400 mb-2">${book.author}</p>
+                                ${generateStars(book.rating)}
+                                <div class="mt-auto pt-4">
+                                     <a href="${isAvailable ? book.fileUrl : '#'}" 
+                                       class="download-btn w-full text-center py-2 px-4 rounded-md text-sm font-semibold transition-colors
+                                              ${isAvailable 
+                                                ? 'bg-indigo-600 text-white hover:bg-indigo-700' 
+                                                : 'bg-gray-700 text-gray-400 cursor-not-allowed'}"
+                                       ${isAvailable ? `download="${book.title.replace(/\s/g, '_')}.pdf"` : 'disabled'}
+                                       data-id="${book.id}">
+                                        ${isAvailable ? 'Unduh Ebook' : 'Tidak Tersedia'}
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    bookGrid.innerHTML += bookCard;
+                });
+            }
+
+            // --- Search Functionality ---
+            searchInput.addEventListener('input', (e) => {
+                const searchTerm = e.target.value.toLowerCase();
+                const filteredBooks = ebooks.filter(book => 
+                    book.title.toLowerCase().includes(searchTerm) || 
+                    book.author.toLowerCase().includes(searchTerm)
+                );
+                renderBooks(filteredBooks);
+            });
+
+            // --- Initial Render ---
+            renderBooks(ebooks);
+
+        });
+    </script>
+
+</body>
+</html>
